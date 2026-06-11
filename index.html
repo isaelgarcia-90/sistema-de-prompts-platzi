@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copiloto de Análisis Técnico para Prototipos Web</title>
+
+  <style>
+    :root {
+      --bg: #05070a;
+      --bg-2: #0b1117;
+      --panel: rgba(11, 17, 23, 0.92);
+      --panel-2: rgba(8, 13, 18, 0.96);
+      --text: #d7fbe8;
+      --muted: #8ba59a;
+      --neon: #00ff9c;
+      --neon-2: #00c2ff;
+      --warning: #f6c177;
+      --border: rgba(0, 255, 156, 0.22);
+      --border-soft: rgba(215, 251, 232, 0.12);
+      --shadow: rgba(0, 255, 156, 0.18);
+      --danger: #ff5c7a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      background:
+        radial-gradient(circle at top left, rgba(0, 255, 156, 0.12), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(0, 194, 255, 0.09), transparent 38%),
+        linear-gradient(135deg, var(--bg), #020304 70%);
+      color: var(--text);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 255, 156, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 156, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.35));
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0;
+    }
+
+    .hero {
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(11,17,23,0.96), rgba(4,8,12,0.86));
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: 0 0 40px rgba(0, 255, 156, 0.08);
+      margin-bottom: 22px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "</>";
+      position: absolute;
+      right: 32px;
+      top: 18px;
+      color: rgba(0, 255, 156, 0.08);
+      font-size: 8rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .eyebrow {
+      color: var(--neon);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 880px;
+      font-size: clamp(1.6rem, 3.5vw, 3rem);
+      line-height: 1.04;
+      letter-spacing: -0.06em;
+      color: #ecfff5;
+      text-shadow: 0 0 22px rgba(0, 255, 156, 0.22);
+    }
+
+    .subtitle {
+      max-width: 920px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(0, 255, 156, 0.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 22px;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      border-bottom: 1px solid var(--border-soft);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: rgba(0, 255, 156, 0.035);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      color: #effff7;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 16px var(--neon);
+    }
+
+    .status {
+      color: var(--warning);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .instructions {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .instruction-card {
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.025);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .instruction-card strong {
+      color: var(--neon);
+    }
+
+    .instruction-card p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    label {
+      display: block;
+      color: #effff7;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--text);
+      background: #020609;
+      outline: none;
+      line-height: 1.55;
+      font: inherit;
+      box-shadow: inset 0 0 22px rgba(0,0,0,0.38);
+    }
+
+    textarea::placeholder {
+      color: rgba(139, 165, 154, 0.65);
+    }
+
+    textarea:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 4px rgba(0, 255, 156, 0.08), inset 0 0 22px rgba(0,0,0,0.38);
+    }
+
+    .example {
+      margin-top: 14px;
+      border: 1px dashed rgba(0, 194, 255, 0.45);
+      background: rgba(0, 194, 255, 0.055);
+      color: #bcecff;
+      border-radius: 14px;
+      padding: 13px 14px;
+      cursor: pointer;
+      line-height: 1.45;
+      font-size: 0.88rem;
+    }
+
+    .example:hover {
+      border-color: var(--neon-2);
+      background: rgba(0, 194, 255, 0.09);
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      color: #00140c;
+      background: var(--neon);
+      box-shadow: 0 0 22px rgba(0, 255, 156, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 34px rgba(0, 255, 156, 0.42);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border-soft);
+    }
+
+    .output {
+      height: 760px;
+      overflow: auto;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px;
+      background:
+        linear-gradient(rgba(0, 255, 156, 0.025), rgba(0, 255, 156, 0.005)),
+        #020609;
+      color: #d8ffe9;
+      line-height: 1.6;
+      font-size: 0.82rem;
+    }
+
+    .mini-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .output {
+        height: 560px;
+      }
+
+      .hero {
+        padding: 24px;
+      }
+
+      .hero::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Prompt System / Freelance Web Prototyping</div>
+      <h1>Copiloto de Análisis Técnico para Prototipos Web</h1>
+      <p class="subtitle">
+        Este sistema convierte una idea de cliente en un Prompt Maestro listo para analizar requisitos,
+        arquitectura, stack tecnológico, costos, riesgos y trade-offs antes de empezar a codificar.
+        Al final, solicita generar un documento Word descargable con el System Design Brief completo.
+      </p>
+
+      <div class="flow">
+        <span class="chip">01 Requisitos</span>
+        <span class="chip">→</span>
+        <span class="chip">02 Arquitectura</span>
+        <span class="chip">→</span>
+        <span class="chip">03 Stack + Trade-offs</span>
+        <span class="chip">→</span>
+        <span class="chip">System Design Brief</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="dot"></span> Entrada del usuario</div>
+          <span class="status">Idea única</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="instructions">
+            <div class="instruction-card">
+              <strong>¿Qué hace este sistema?</strong>
+              <p>
+                Diseña 3 prompts interconectados para analizar prototipos web antes de codificar:
+                uno para requisitos, otro para arquitectura y otro para stack, costos y trade-offs.
+              </p>
+            </div>
+
+            <div class="instruction-card">
+              <strong>¿Por qué usa Prompt Maestro?</strong>
+              <p>
+                Al probar los prompts separados, copiar manualmente salidas largas entre etapas era poco práctico.
+                Por eso se integran en un Prompt Maestro que conserva los 3 prompts internos.
+              </p>
+            </div>
+
+            <div class="instruction-card">
+              <strong>¿Cómo se conectan las etapas?</strong>
+              <p>
+                Cada prompt interno genera un bloque de <strong>handoff</strong>, es decir, un traspaso de contexto
+                con solo la información necesaria para que la siguiente etapa continúe.
+              </p>
+            </div>
+
+            <div class="instruction-card">
+              <strong>¿Qué entrega al final?</strong>
+              <p>
+                El resultado final no es código: es un documento Word descargable llamado
+                <strong>System Design Brief para Prototipo Web</strong>, con requisitos, arquitectura,
+                stack recomendado, costos, riesgos, trade-offs y plan de implementación.
+              </p>
+            </div>
+          </div>
+
+          <label for="ideaInput">&gt; Escribe la idea del cliente</label>
+          <textarea id="ideaInput" placeholder="Ejemplo: Quiero crear un sitio web tipo portafolio para un diseñador web freelance. Debe mostrar proyectos, servicios, biografía, testimonios y una sección de contacto."></textarea>
+
+          <div class="example" id="portfolioExample">
+            Cargar ejemplo: sitio web tipo portafolio para diseñador web freelance
+          </div>
+
+          <div class="buttons">
+            <button class="btn-primary" id="copyBtn">Copiar Prompt Maestro</button>
+            <button class="btn-secondary" id="clearBtn">Limpiar</button>
+          </div>
+
+          <p class="mini-note">
+            El input es solo la idea del cliente. La salida de la derecha ya incluye el Prompt Maestro completo.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="dot"></span> Prompt generado</div>
+          <span class="status" id="status">Listo</span>
+        </div>
+
+        <div class="panel-body">
+          <pre class="output" id="promptOutput"></pre>
+          <p class="mini-note">
+            Copia este prompt y pégalo en tu chatbot de IA para generar el System Design Brief y solicitarlo como documento Word descargable.
+          </p>
+        </div>
+      </section>
+    </section>
+
+    <div class="footer">
+      Sistema de prompts interconectados · Prompt Maestro · Handoff entre etapas · Análisis antes de codificar
+    </div>
+  </main>
+
+  <script>
+    const ideaInput = document.getElementById("ideaInput");
+    const promptOutput = document.getElementById("promptOutput");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const status = document.getElementById("status");
+    const portfolioExample = document.getElementById("portfolioExample");
+
+    const exampleText = "Quiero crear un sitio web tipo portafolio para un diseñador web freelance. Debe mostrar proyectos, servicios, biografía, testimonios y una sección de contacto.";
+
+    function buildPrompt(idea) {
+      const clientIdea = idea.trim() || "[PEGAR AQUÍ LA IDEA DEL CLIENTE]";
+
+      return `# Prompt Maestro — Copiloto de Análisis Técnico para Prototipos Web
+
+Actúa como **Copiloto de Análisis Técnico para Prototipos Web**.
+
+Tu objetivo es ayudarme a analizar una idea de sitio web antes de codificar, para entender requisitos, arquitectura, componentes, stack tecnológico, costos, riesgos y trade-offs.
+
+Este sistema está pensado para freelancers o equipos que crean prototipos web rápidos, pero quieren que el prototipo pueda escalar a MVP o producción si el cliente aprueba el proyecto.
+
+## Idea del cliente
+
+${clientIdea}
+
+---
+
+# Instrucciones generales
+
+Ejecuta internamente 3 etapas conectadas:
+
+1. **Prompt Interno 1 — Análisis de Producto y Requisitos**
+2. **Prompt Interno 2 — Diseño del Sistema Web**
+3. **Prompt Interno 3 — Stack, Trade-offs y Plan de Prototipo**
+
+No me pidas copiar y pegar información entre etapas.
+
+Después de cada etapa, genera un bloque corto llamado:
+
+\`HANDOFF PARA SIGUIENTE ETAPA\`
+
+Ese bloque debe resumir solo la información necesaria para que la siguiente etapa continúe sin usar toda la salida anterior.
+
+Restricciones generales:
+
+* No generes código.
+* No te saltes etapas.
+* No recomiendes tecnologías solo porque son populares.
+* Explica el porqué de cada decisión.
+* Mantén el enfoque en aprender y entender antes de construir.
+* Diferencia claramente entre prototipo, MVP, producción y escala futura.
+* El resultado final debe ser un documento llamado: **System Design Brief para Prototipo Web**.
+
+---
+
+# Prompt Interno 1 — Análisis de Producto y Requisitos
+
+Actúa como **Product Manager y Requirements Engineer especializado en productos web para clientes freelance**.
+
+Analiza la idea del cliente y conviértela en una especificación clara para diseñar un prototipo web.
+
+Genera:
+
+1. Resumen del producto
+2. Tipo de sitio recomendado:
+   * e-commerce
+   * portafolio
+   * landing page
+   * marketplace
+   * SaaS
+   * streaming
+   * blog
+   * dashboard
+   * sistema de reservas
+3. Objetivo principal del sitio
+4. Público objetivo
+5. Problema que resuelve
+6. Propuesta de valor
+7. Funcionalidades principales
+8. Funcionalidades secundarias
+9. Flujo principal del usuario
+10. Datos que manejará el sistema
+11. Requisitos funcionales
+12. Requisitos no funcionales:
+    * rendimiento
+    * seguridad
+    * escalabilidad
+    * disponibilidad
+    * SEO
+    * accesibilidad
+    * mantenimiento
+13. Suposiciones importantes
+14. Preguntas que debería hacerle al cliente antes de avanzar
+
+Restricciones de esta etapa:
+
+* No generes código.
+* No elijas stack todavía.
+* No diseñes arquitectura todavía.
+* Concéntrate solo en entender el producto, usuario, requisitos y alcance.
+
+Al final de esta etapa, genera:
+
+## HANDOFF PARA PROMPT INTERNO 2
+
+Incluye solamente:
+
+* Tipo de sitio:
+* Usuario principal:
+* Objetivo del sitio:
+* Funcionalidades clave:
+* Datos principales:
+* Requisitos funcionales críticos:
+* Requisitos no funcionales críticos:
+* Restricciones importantes:
+* Preguntas pendientes:
+* Alcance sugerido para prototipo:
+
+---
+
+# Prompt Interno 2 — Diseño del Sistema Web
+
+Actúa como **Software Architect especializado en sistemas web distribuidos**.
+
+Usa el \`HANDOFF PARA PROMPT INTERNO 2\` generado en la etapa anterior.
+
+Tu objetivo es diseñar la arquitectura del sistema antes de codificar.
+
+Genera:
+
+1. Resumen técnico del sistema
+2. Arquitectura general
+3. Diagrama textual de alto nivel usando este formato:
+
+Usuario
+→ Frontend
+→ Backend/API
+→ Base de datos
+→ Servicios externos
+→ Observabilidad
+
+4. Componentes necesarios del sistema:
+   * frontend, si aplica
+   * backend/API, si aplica
+   * base de datos, si aplica
+   * almacenamiento de archivos/blob store, si aplica
+   * CDN, si aplica
+   * cache, si aplica
+   * autenticación, si aplica
+   * pagos, si aplica
+   * búsqueda, si aplica
+   * cola de mensajes, si aplica
+   * logging, si aplica
+   * monitoreo, si aplica
+   * rate limiter, si aplica
+   * task scheduler, si aplica
+   * analytics, si aplica
+   * CI/CD, si aplica
+
+5. Diagrama visual de alto nivel mostrando la interacción entre todos los componentes necesarios del sistema aplicables al tipo de sitio web.
+
+6. Para cada componente explica:
+   * qué es
+   * para qué sirve
+   * por qué podría necesitarse
+   * cuándo sí usarlo
+   * cuándo no usarlo
+   * si aplica para prototipo, MVP, producción o escala futura
+
+7. Identifica:
+   * riesgos técnicos
+   * posibles cuellos de botella
+   * decisiones pendientes
+   * dependencias externas
+   * partes que pueden simularse en el prototipo
+   * partes que deberían construirse realmente desde el prototipo
+
+Restricciones de esta etapa:
+
+* No generes código.
+* No elijas tecnologías específicas todavía.
+* Concéntrate en explicar cómo debería estar diseñado el sistema y por qué.
+
+Al final de esta etapa, genera:
+
+## HANDOFF PARA PROMPT INTERNO 3
+
+Incluye solamente:
+
+* Tipo de arquitectura recomendada:
+* Componentes obligatorios para prototipo:
+* Componentes opcionales para prototipo:
+* Componentes necesarios para MVP:
+* Componentes necesarios para producción:
+* Componentes diferidos para escala futura:
+* Partes mock:
+* Partes funcionales:
+* Riesgos técnicos principales:
+* Cuellos de botella principales:
+* Decisiones pendientes:
+* Restricciones de presupuesto/tiempo asumidas:
+
+---
+
+# Prompt Interno 3 — Stack, Trade-offs y Plan de Prototipo
+
+Actúa como **Tech Lead y Solution Architect para un freelance que crea prototipos web rápidos, pero escalables**.
+
+Usa el \`HANDOFF PARA PROMPT INTERNO 3\` generado en la etapa anterior.
+
+Tu objetivo es recomendar un stack tecnológico, explicar los trade-offs y definir un plan de prototipo antes de escribir código.
+
+Genera el documento final en formato Word de manera que pueda descargarlo como SYSTEM_DESIGN_BRIEF_PARA_PROTOTIPO_WEB.docx
+
+Incluye:
+
+1. Nombre del proyecto
+2. Objetivo del prototipo
+3. Stack recomendado para prototipo
+4. Stack recomendado para MVP
+5. Stack recomendado para producción inicial
+6. Lenguaje recomendado y por qué
+7. Framework frontend recomendado y por qué
+8. Framework backend recomendado y por qué
+9. Base de datos recomendada y por qué
+10. Hosting recomendado y por qué
+11. Servicios externos recomendados:
+    * autenticación
+    * pagos
+    * almacenamiento de archivos
+    * email
+    * analytics
+    * monitoreo
+    * CI/CD
+12. Tabla de trade-offs con:
+    * opción
+    * ventaja
+    * desventaja
+    * cuándo usarla
+    * cuándo evitarla
+13. Costos estimados por etapa:
+    * prototipo
+    * MVP
+    * producción inicial
+    * crecimiento
+14. Qué partes deben ser mock
+15. Qué partes deben ser funcionales
+16. Qué partes se difieren para después
+17. Qué partes son obligatorias desde el inicio
+18. Plan de implementación:
+    * fase 1: prototipo visual
+    * fase 2: MVP funcional
+    * fase 3: producción
+    * fase 4: escalabilidad
+19. Checklist final antes de codificar:
+    * requisitos claros
+    * arquitectura definida
+    * stack elegido
+    * costos revisados
+    * riesgos identificados
+    * alcance del prototipo definido
+    * componentes mock definidos
+    * componentes reales definidos
+20. Conclusión técnica
+
+Restricciones de esta etapa:
+
+* No generes código.
+* Explica cada decisión con lenguaje claro.
+* Justifica cada tecnología según:
+  * tipo de sitio
+  * presupuesto
+  * tiempo disponible
+  * posibilidad de escalar
+  * facilidad de mantenimiento
+* Distingue entre lo que conviene para prototipo y lo que conviene para producción.
+* No sobredimensiones la solución.
+
+---
+
+# Formato de salida esperado
+
+Entrega la respuesta con esta estructura:
+
+1. **Etapa 1 — Análisis de Producto y Requisitos**
+2. **HANDOFF PARA PROMPT INTERNO 2**
+3. **Etapa 2 — Diseño del Sistema Web**
+4. **HANDOFF PARA PROMPT INTERNO 3**
+5. **Etapa 3 — System Design Brief para Prototipo Web**
+6. **Resumen ejecutivo final**
+
+El resumen ejecutivo final debe explicar en pocas líneas:
+
+* Qué se analizó
+* Qué arquitectura se recomienda
+* Qué stack se recomienda
+* Qué se debe construir primero
+* Qué se debe dejar para después`;
+    }
+
+    function updatePrompt() {
+      promptOutput.textContent = buildPrompt(ideaInput.value);
+    }
+
+    async function copyPrompt() {
+      try {
+        await navigator.clipboard.writeText(promptOutput.textContent);
+        status.textContent = "Copiado";
+        setTimeout(() => (status.textContent = "Listo"), 1600);
+      } catch (error) {
+        status.textContent = "Error al copiar";
+        setTimeout(() => (status.textContent = "Listo"), 1800);
+      }
+    }
+
+    function clearAll() {
+      ideaInput.value = "";
+      updatePrompt();
+      status.textContent = "Limpio";
+      setTimeout(() => (status.textContent = "Listo"), 1400);
+    }
+
+    portfolioExample.addEventListener("click", () => {
+      ideaInput.value = exampleText;
+      updatePrompt();
+    });
+
+    ideaInput.addEventListener("input", updatePrompt);
+    copyBtn.addEventListener("click", copyPrompt);
+    clearBtn.addEventListener("click", clearAll);
+
+    updatePrompt();
+  </script>
+</body>
+</html>
